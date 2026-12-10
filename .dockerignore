@@ -3,3 +3,7 @@
 .gitignore
 README.md
 LICENSE
+node_modules
+tests
+package.json
+package-lock.json
