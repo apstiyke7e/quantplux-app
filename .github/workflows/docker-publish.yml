@@ -157,10 +157,13 @@ jobs:
             -o BatchMode=yes \
             -o IdentitiesOnly=yes \
             -o StrictHostKeyChecking=yes \
+            
             "$EC2_USER@$EC2_HOST" \
             "docker login --username apstiyke72 --password-stdin && \
             docker pull '${IMAGE_NAME}:sha-${GITHUB_SHA}' && \
             (docker stop quantplux-app || true) && \
             (docker rm quantplux-app || true) && \
-            docker run --detach --name quantplux-app --restart unless-stopped \
-              --publish 80:8080 '${IMAGE_NAME}:sha-${GITHUB_SHA}'"
+            (docker run -d --restat unless-stopped -p 80:80 --name quantplux-app apstiyke72/quantplux-app:latest \
+            (docker image prune -f \
+            
+              
