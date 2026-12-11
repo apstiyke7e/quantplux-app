@@ -160,10 +160,10 @@ jobs:
             
             "$EC2_USER@$EC2_HOST" \
             "docker login --username apstiyke72 --password-stdin && \
-            docker pull '${IMAGE_NAME}:sha-${GITHUB_SHA}' && \
+            docker pull apstiyke72/quantplux-app:latest . && \
             (docker stop quantplux-app || true) && \
             (docker rm quantplux-app || true) && \
-            (docker run -d --restat unless-stopped -p 80:8080 --name quantplux-app apstiyke72/quantplux-app:latest \
-            (docker image prune -f \
+            docker run -d --restart unless-stopped -p 80:8080 --name quantplux-app apstiyke72/quantplux-app:latest. && \
+            docker image prune -f" 
             
               
