@@ -163,7 +163,7 @@ jobs:
             docker pull '${IMAGE_NAME}:sha-${GITHUB_SHA}' && \
             (docker stop quantplux-app || true) && \
             (docker rm quantplux-app || true) && \
-            (docker run -d --restat unless-stopped -p 80:80 --name quantplux-app apstiyke72/quantplux-app:latest \
+            (docker run -d --restat unless-stopped -p 80:8080 --name quantplux-app apstiyke72/quantplux-app:latest \
             (docker image prune -f \
             
               
