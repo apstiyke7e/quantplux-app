@@ -140,6 +140,8 @@ jobs:
           EC2_SSH_PRIVATE_KEY: ${{ secrets.EC2_SSH_PRIVATE_KEY }}
           EC2_KNOWN_HOSTS: ${{ secrets.EC2_KNOWN_HOSTS }}
         run: |
+          : "${EC2_SSH_PRIVATE_KEY:?Set the EC2_SSH_PRIVATE_KEY Actions secret}"
+          : "${EC2_KNOWN_HOSTS:?Set the EC2_KNOWN_HOSTS Actions secret}"
           install -m 700 -d "$HOME/.ssh"
           printf '%s\n' "$EC2_SSH_PRIVATE_KEY" > "$HOME/.ssh/ec2_key"
           chmod 600 "$HOME/.ssh/ec2_key"
@@ -151,19 +153,20 @@ jobs:
           EC2_HOST: ${{ secrets.EC2_HOST }}
           EC2_USER: ${{ secrets.EC2_USER }}
           DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+          IMAGE_REF: ${{ env.IMAGE_NAME }}:sha-${{ github.sha }}
         run: |
+          : "${EC2_HOST:?Set the EC2_HOST Actions secret}"
+          : "${EC2_USER:?Set the EC2_USER Actions secret}"
+          : "${DOCKERHUB_TOKEN:?Set the DOCKERHUB_TOKEN Actions secret}"
           printf '%s' "$DOCKERHUB_TOKEN" | ssh \
             -i "$HOME/.ssh/ec2_key" \
             -o BatchMode=yes \
             -o IdentitiesOnly=yes \
             -o StrictHostKeyChecking=yes \
-            
             "$EC2_USER@$EC2_HOST" \
             "docker login --username apstiyke72 --password-stdin && \
-            docker pull apstiyke72/quantplux-app:latest . && \
+            docker pull '$IMAGE_REF' && \
             (docker stop quantplux-app || true) && \
             (docker rm quantplux-app || true) && \
-            docker run -d --restart unless-stopped -p 80:8080 --name quantplux-app apstiyke72/quantplux-app:latest. && \
-            docker image prune -f" 
-            
-              
+            docker run -d --restart unless-stopped -p 80:8080 --name quantplux-app '$IMAGE_REF' && \
+            docker image prune -f"
