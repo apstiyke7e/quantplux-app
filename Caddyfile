@@ -1,0 +1,5 @@
+quantplux.com, www.quantplux.com {
+	root * /srv
+	encode zstd gzip
+	file_server
+}

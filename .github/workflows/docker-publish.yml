@@ -168,5 +168,10 @@ jobs:
             docker pull '$IMAGE_REF' && \
             (docker stop quantplux-app || true) && \
             (docker rm quantplux-app || true) && \
-            docker run -d --restart unless-stopped -p 80:8080 --name quantplux-app '$IMAGE_REF' && \
+            docker run -d --restart unless-stopped \
+              -p 80:80 \
+              -p 443:443 \
+              -v quantplux-caddy-data:/data \
+              -v quantplux-caddy-config:/config \
+              --name quantplux-app '$IMAGE_REF' && \
             docker image prune -f"

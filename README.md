@@ -8,14 +8,13 @@ The app is a static site and uses quotations from the King James Version (KJV).
 
 Open `index.html` in a browser, or serve the project directory with any static file server. No build dependencies are required.
 
-To build and run the Docker image locally:
+To build the production Docker image:
 
 ```sh
 docker build -t quantplux-app .
-docker run --rm -p 8080:8080 quantplux-app
 ```
 
-Then visit `http://localhost:8080`.
+The production image serves `quantplux.com` and `www.quantplux.com` over HTTPS. For local development, open `index.html` in a browser or use any static file server.
 
 ## Tests
 
@@ -31,9 +30,10 @@ npm audit --audit-level=high
 
 The GitHub Actions workflow at `.github/workflows/docker-publish.yml` runs unit/integration tests, npm dependency auditing, and Trivy source/configuration scanning before building the image. It also scans the published image for high and critical vulnerabilities before deployment. Pushes to `main` publish `apstiyke72/quantplux-app:latest` and an immutable commit-SHA tag; pushing a `v*` tag also publishes a matching version tag.
 
-The `deploy` job runs after a successful publish and image scan on pushes to `main` and `v*` tags. It connects to EC2 using SSH, pulls the exact commit-SHA image, and replaces the `quantplux-app` container on host port 80 (the container listens on 8080 as an unprivileged user). Before enabling deployment:
+The `deploy` job runs after a successful publish and image scan on pushes to `main` and `v*` tags. It connects to EC2 using SSH, pulls the exact commit-SHA image, and replaces the `quantplux-app` container on ports 80 and 443. Caddy automatically obtains and renews Let's Encrypt certificates. Its `/data` and `/config` directories are stored in Docker volumes so certificate state survives container replacements. Before enabling deployment:
 
-- Create an EC2 instance with Docker installed and running. Give the SSH deployment user permission to run Docker, and allow inbound TCP port 80 in the instance security group. Restrict SSH ingress to a trusted runner/network; use a self-hosted runner with a fixed IP if needed.
+- Point the `quantplux.com` and `www.quantplux.com` DNS records to the EC2 instance's public IP address. Keep that IP stable, for example by assigning an Elastic IP. If the domain has an AAAA record, it must also point to a working IPv6 address for the instance.
+- Create an EC2 instance with Docker installed and running. Give the SSH deployment user permission to run Docker, and allow inbound TCP ports 80 and 443 in the instance security group. Restrict SSH ingress to a trusted runner/network; use a self-hosted runner with a fixed IP if needed.
 - In the repository's **Settings > Secrets and variables > Actions**, add:
   - `DOCKERHUB_USERNAME`: `apstiyke72`
   - `DOCKERHUB_TOKEN`: a Docker Hub access token with permission to push and pull this image
@@ -44,7 +44,7 @@ The `deploy` job runs after a successful publish and image scan on pushes to `ma
 
 Obtain and verify the EC2 host key through a trusted channel before saving it. SSH host-key checking stays enabled in the deployment job.
 
-Pull the latest image with:
+After deployment, visit `https://quantplux.com`. Caddy also redirects HTTP traffic to HTTPS. For manual image pulls, use:
 
 ```sh
 docker pull apstiyke72/quantplux-app:latest
